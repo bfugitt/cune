@@ -106,7 +106,7 @@
 
         <!-- The Tablet Area -->
         <div id="tablet-container" class="w-full min-h-[200px] p-6 md:p-10 rounded-2xl transition-all duration-700 shadow-[inset_0_4px_15px_rgba(0,0,0,0.3),_0_10px_20px_rgba(0,0,0,0.1)] border-b-8 border-r-8 tablet-wet">
-            <div id="tablet-content" class="flex flex-wrap gap-4 md:gap-6 content-start items-start min-h-[150px]">
+            <div id="tablet-content" class="flex flex-col w-full min-h-[150px]">
                 <!-- Content injected via JS -->
                 <div id="empty-message" class="w-full h-full flex items-center justify-center opacity-40 text-stone-900 italic text-lg md:text-xl font-serif">
                     The clay is wet. Tap syllables below to engrave...
@@ -230,24 +230,44 @@
                 msg.innerText = isBaked ? "An empty baked tablet." : "The clay is wet. Tap syllables below to engrave...";
                 tabletContentDiv.appendChild(msg);
             } else {
+                const textClass = isBaked ? 'text-baked' : 'text-wet';
+                
+                // 1. Top Section: Cuneiform Symbols
+                const symbolsContainer = document.createElement('div');
+                symbolsContainer.className = 'flex flex-wrap gap-4 md:gap-6 w-full items-center min-h-[80px]';
+                
+                // 2. Bottom Section: English Syllables Translation
+                const lettersContainer = document.createElement('div');
+                lettersContainer.className = 'w-full mt-8 pt-6 flex flex-wrap gap-x-2 gap-y-2 md:gap-x-3 text-sm md:text-base font-bold text-stone-900/80 uppercase tracking-widest';
+
                 tabletContent.forEach(syllable => {
                     if (syllable === 'SPACE') {
-                        const spaceDiv = document.createElement('div');
-                        spaceDiv.className = 'w-8 md:w-12 h-24 border-r-2 border-stone-800/10';
-                        tabletContentDiv.appendChild(spaceDiv);
+                        // Space in symbols area
+                        const symSpace = document.createElement('div');
+                        symSpace.className = 'w-4 md:w-8 h-12 md:h-16 border-r-4 border-stone-800/10 mx-2';
+                        symbolsContainer.appendChild(symSpace);
+                        
+                        // Space in letters area
+                        const letSpace = document.createElement('div');
+                        letSpace.className = 'w-6 md:w-8 h-full';
+                        lettersContainer.appendChild(letSpace);
                     } else {
-                        const charDiv = document.createElement('div');
-                        charDiv.className = 'flex flex-col items-center animate-pop-in';
+                        // Engrave the cuneiform symbol
+                        const symDiv = document.createElement('div');
+                        symDiv.className = `text-6xl md:text-8xl select-none cuneiform-font animate-pop-in ${textClass}`;
+                        symDiv.innerText = CUNEIFORM_DATA[syllable] || '?';
+                        symbolsContainer.appendChild(symDiv);
                         
-                        const textClass = isBaked ? 'text-baked' : 'text-wet';
-                        
-                        charDiv.innerHTML = `
-                            <span class="text-6xl md:text-8xl select-none cuneiform-font ${textClass}">${CUNEIFORM_DATA[syllable] || '?'}</span>
-                            <span class="text-xs md:text-sm font-bold mt-2 px-2 py-0.5 bg-white/20 rounded text-stone-900 uppercase tracking-widest backdrop-blur-sm">${syllable}</span>
-                        `;
-                        tabletContentDiv.appendChild(charDiv);
+                        // Print the english letters in the translation section
+                        const letDiv = document.createElement('div');
+                        letDiv.className = 'animate-pop-in bg-white/30 px-2 py-1 rounded shadow-sm';
+                        letDiv.innerText = syllable;
+                        lettersContainer.appendChild(letDiv);
                     }
                 });
+                
+                tabletContentDiv.appendChild(symbolsContainer);
+                tabletContentDiv.appendChild(lettersContainer);
             }
             updateControls();
         }
