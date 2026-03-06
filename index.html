@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuneiform Clay Tablet</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas for saving the tablet as an image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: pop-in 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes fade-in-down {
+            0% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-down {
+            animation: fade-in-down 0.3s ease-out forwards;
+        }
+        
+        /* Custom styles for the tablet states */
+        .tablet-wet {
+            background-color: #b6895b;
+            border-color: #916b44;
+        }
+        .tablet-baked {
+            background-color: #e09f5b;
+            border-color: #bd7b3b;
+        }
+        .text-wet {
+            color: #362110;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.2), -1px -1px 3px rgba(0,0,0,0.6);
+        }
+        .text-baked {
+            color: #5a3a1f;
+            text-shadow: 1px 1px 1px rgba(255,255,255,0.4), -1px -1px 2px rgba(0,0,0,0.4);
+        }
+        .cuneiform-font {
+            font-family: 'Noto Sans Cuneiform', 'Segoe UI Historic', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#f4ece1] font-sans text-stone-800 flex flex-col items-center p-4 md:p-8">
+
+    <!-- Header Area -->
+    <header class="w-full max-w-5xl flex flex-col md:flex-row justify-between items-center mb-6">
+        <div>
+            <h1 class="text-3xl md:text-5xl font-bold text-amber-900 tracking-tight flex items-center gap-3">
+                <span class="text-4xl cuneiform-font">𒀭</span> Cuneiform Clay Tablet
+            </h1>
+            <p class="text-stone-600 mt-2 text-sm md:text-base">
+                Write like an ancient scribe! Build your words syllable by syllable.
+            </p>
+        </div>
+        <button id="btn-hint" class="mt-4 md:mt-0 flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-800 rounded-full hover:bg-amber-200 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            How to write?
+        </button>
+    </header>
+
+    <!-- Hints Panel -->
+    <div id="hint-panel" class="hidden w-full max-w-5xl bg-white border border-amber-200 p-4 rounded-xl shadow-sm mb-6 text-stone-700 animate-fade-in-down">
+        <h3 class="font-bold text-lg mb-2 text-amber-900">Scribe's Guide:</h3>
+        <ul class="list-disc pl-5 space-y-1 text-sm md:text-base">
+            <li>Ancient writing didn't use an alphabet; they used <strong>syllables</strong>!</li>
+            <li>To write a name like <strong>"LUCAS"</strong>, try combining: <strong>LU</strong> + <strong>KA</strong> + <strong>AS</strong>.</li>
+            <li>To write <strong>"EMMA"</strong>, try: <strong>EM</strong> + <strong>MA</strong>.</li>
+            <li>Don't worry if it's not perfect—ancient scribes had to get creative with sounds too!</li>
+        </ul>
+    </div>
+
+    <!-- The Clay Tablet Display -->
+    <div class="w-full max-w-5xl flex flex-col gap-4">
+        
+        <!-- Controls -->
+        <div class="flex flex-wrap gap-2 justify-end">
+            <!-- Save Image Button -->
+            <button id="btn-save" class="flex items-center gap-2 px-4 py-2 bg-emerald-100 text-emerald-800 rounded-lg hover:bg-emerald-200 transition font-medium mr-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span id="save-text">Save as Image</span>
+            </button>
+
+            <button id="btn-backspace" class="flex items-center gap-2 px-4 py-2 bg-stone-200 text-stone-700 rounded-lg hover:bg-stone-300 disabled:opacity-50 transition font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+                Chisel Out
+            </button>
+            <button id="btn-space" class="flex items-center gap-2 px-4 py-2 bg-stone-200 text-stone-700 rounded-lg hover:bg-stone-300 disabled:opacity-50 transition font-medium">
+                Space
+            </button>
+            <button id="btn-clear" class="flex items-center gap-2 px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                Smash Tablet
+            </button>
+            <button id="btn-bake" class="flex items-center gap-2 px-5 py-2 text-white rounded-lg transition font-bold shadow-md bg-orange-700 hover:bg-orange-800 disabled:opacity-50">
+                <svg id="icon-flame" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <svg id="icon-check" class="hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span id="bake-text">Bake in Kiln</span>
+            </button>
+        </div>
+
+        <!-- The Tablet Area -->
+        <div id="tablet-container" class="w-full min-h-[200px] p-6 md:p-10 rounded-2xl transition-all duration-700 shadow-[inset_0_4px_15px_rgba(0,0,0,0.3),_0_10px_20px_rgba(0,0,0,0.1)] border-b-8 border-r-8 tablet-wet">
+            <div id="tablet-content" class="flex flex-wrap gap-4 md:gap-6 content-start items-start min-h-[150px]">
+                <!-- Content injected via JS -->
+                <div id="empty-message" class="w-full h-full flex items-center justify-center opacity-40 text-stone-900 italic text-lg md:text-xl font-serif">
+                    The clay is wet. Tap syllables below to engrave...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Syllabary Keyboard Grid -->
+    <div id="keyboard-area" class="w-full max-w-5xl mt-8 bg-white p-4 md:p-6 rounded-2xl shadow-xl border border-stone-200 transition-opacity duration-500 opacity-100">
+        <h2 class="text-xl font-bold text-amber-900 mb-4 border-b border-amber-200 pb-2">
+            Syllabary (Choose a sound to engrave)
+        </h2>
+        
+        <div class="overflow-x-auto pb-4">
+            <div class="min-w-[800px] flex flex-col gap-2">
+                
+                <!-- Table Header -->
+                <div class="grid grid-cols-8 gap-2 mb-2">
+                    <div class="text-center font-bold text-amber-700/60 uppercase text-xs tracking-wider col-span-2">A Sounds</div>
+                    <div class="text-center font-bold text-amber-700/60 uppercase text-xs tracking-wider col-span-2">E Sounds</div>
+                    <div class="text-center font-bold text-amber-700/60 uppercase text-xs tracking-wider col-span-2">I Sounds</div>
+                    <div class="text-center font-bold text-amber-700/60 uppercase text-xs tracking-wider col-span-2">U Sounds</div>
+                </div>
+
+                <!-- Grid Buttons Container -->
+                <div id="syllabary-grid" class="flex flex-col gap-2">
+                    <!-- Buttons injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dictionary
+        const CUNEIFORM_DATA = {
+            'AB': '𒀊', 'BA': 'ꯕ', 'EB': '𒅁', 'BE': '𒁁', 'IB': '𒅁', 'BI': '𒁉', 'UB': '𒌒', 'BU': '𒁍',
+            'AD': '𒀜', 'DA': '𒁕', 'ED': '𒀉', 'DE': '𒁲', 'ID': '𒀉', 'DI': '𒁲', 'UD': '𒌓', 'DU': '𒁺',
+            'AG': '𒀝', 'GA': '𒂵', 'EG': '𒅅', 'GE': '𒄀', 'IG': '𒅅', 'GI': '𒄀', 'UG': '𒊌', 'GU': '𒄖',
+            'AH': '𒄴', 'HA': '𒄩', 'EH': '𒄴', 'HE': '𒄭', 'IH': '𒄴', 'HI': '𒄭', 'UH': 'უხ', 'HU': '𒄷',
+            'AK': '𒀝', 'KA': '𒅗', 'EK': '𒅅', 'KE': '𒆠', 'IK': '𒅅', 'KI': '𒆠', 'UK': '𒊌', 'KU': '𒆪',
+            'AL': '𒀠', 'LA': '𒆷', 'EL': '𒂖', 'LE': '𒇷', 'IL': '𒅋', 'LI': '𒇷', 'UL': '𒌌', 'LU': '𒇻',
+            'AM': '𒄠', 'MA': '𒈠', 'EM': '𒅎', 'ME': '𒈨', 'IM': '𒅎', 'MI': '𒈪', 'UM': '𒌝', 'MU': '𒈬',
+            'AN': '𒀭', 'NA': '𒈾', 'EN': '𒂗', 'NE': '𒉈', 'IN': '𒅔', 'NI': '𒉌', 'UN': '𒌦', 'NU': '𒉡',
+            'AP': '𒀊', 'PA': '𒉺', 'EP': '𒅁', 'PE': '𒉿', 'IP': '𒅁', 'PI': '𒉿', 'UP': '𒌒', 'PU': '𒁍',
+            'AQ': '𒀝', 'QA': '𒋡', 'EQ': '𒅅', 'QE': '𒆠', 'IQ': '𒅅', 'QI': '𒆠', 'UQ': '𒊌', 'QU': '𒄣',
+            'AR': '𒅈', 'RA': '𒊏', 'ER': '𒅕', 'RE': '𒊑', 'IR': '𒅕', 'RI': '𒊑', 'UR': '𒌨', 'RU': '𒊒',
+            'AS': '𒀸', 'SA': '𒊓', 'ES': '𒌍', 'SE': '𒋛', 'IS': '𒅖', 'SI': '𒋛', 'US': '𒍑', 'SU': '𒋢',
+            'AT': '𒀜', 'TA': '𒋫', 'ET': '𒀉', 'TE': '𒋼', 'IT': '𒀉', 'TI': '𒋾', 'UT': '𒌓', 'TU': '𒌅',
+            'AZ': '𒊍', 'ZA': '𒍝', 'EZ': 'იზ', 'ZE': '𒍣', 'IZ': 'იზ', 'ZI': '𒍣', 'UZ': 'اوز', 'ZU': '𒍪'
+        };
+
+        const CONSONANTS = ['B', 'D', 'G', 'H', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'Z'];
+        const VOWELS = ['A', 'E', 'I', 'U'];
+
+        // App State
+        let tabletContent = [];
+        let isBaked = false;
+
+        // DOM Elements
+        const hintPanel = document.getElementById('hint-panel');
+        const tabletContainer = document.getElementById('tablet-container');
+        const tabletContentDiv = document.getElementById('tablet-content');
+        const keyboardArea = document.getElementById('keyboard-area');
+        const syllabaryGrid = document.getElementById('syllabary-grid');
+        
+        // Buttons
+        const btnHint = document.getElementById('btn-hint');
+        const btnBackspace = document.getElementById('btn-backspace');
+        const btnSpace = document.getElementById('btn-space');
+        const btnClear = document.getElementById('btn-clear');
+        const btnBake = document.getElementById('btn-bake');
+        const btnSave = document.getElementById('btn-save');
+        const iconFlame = document.getElementById('icon-flame');
+        const iconCheck = document.getElementById('icon-check');
+        const bakeText = document.getElementById('bake-text');
+        const saveText = document.getElementById('save-text');
+
+        // Initialize Grid
+        function initGrid() {
+            CONSONANTS.forEach(c => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-8 gap-1 md:gap-2';
+                
+                VOWELS.forEach(v => {
+                    const vc = `${v}${c}`;
+                    const cv = `${c}${v}`;
+                    
+                    // VC Button
+                    const vcBtn = createSyllableButton(vc);
+                    row.appendChild(vcBtn);
+                    
+                    // CV Button
+                    const cvBtn = createSyllableButton(cv);
+                    row.appendChild(cvBtn);
+                });
+                syllabaryGrid.appendChild(row);
+            });
+        }
+
+        function createSyllableButton(syllable) {
+            const btn = document.createElement('button');
+            btn.className = 'group flex items-center justify-between p-2 md:p-3 bg-stone-50 hover:bg-amber-100 active:bg-amber-200 active:scale-95 border border-stone-200 hover:border-amber-400 rounded-lg transition-all';
+            btn.title = `Engrave ${syllable}`;
+            btn.onclick = () => handleSyllableClick(syllable);
+            
+            btn.innerHTML = `
+                <span class="font-bold text-stone-600 text-xs md:text-sm group-hover:text-amber-900 w-6">${syllable}</span>
+                <span class="text-xl md:text-3xl text-stone-800 cuneiform-font">${CUNEIFORM_DATA[syllable] || '—'}</span>
+            `;
+            return btn;
+        }
+
+        // Render Tablet
+        function renderTablet() {
+            tabletContentDiv.innerHTML = '';
+            
+            if (tabletContent.length === 0) {
+                const msg = document.createElement('div');
+                msg.className = 'w-full h-full flex items-center justify-center opacity-40 text-stone-900 italic text-lg md:text-xl font-serif mt-10';
+                msg.innerText = isBaked ? "An empty baked tablet." : "The clay is wet. Tap syllables below to engrave...";
+                tabletContentDiv.appendChild(msg);
+            } else {
+                tabletContent.forEach(syllable => {
+                    if (syllable === 'SPACE') {
+                        const spaceDiv = document.createElement('div');
+                        spaceDiv.className = 'w-8 md:w-12 h-24 border-r-2 border-stone-800/10';
+                        tabletContentDiv.appendChild(spaceDiv);
+                    } else {
+                        const charDiv = document.createElement('div');
+                        charDiv.className = 'flex flex-col items-center animate-pop-in';
+                        
+                        const textClass = isBaked ? 'text-baked' : 'text-wet';
+                        
+                        charDiv.innerHTML = `
+                            <span class="text-6xl md:text-8xl select-none cuneiform-font ${textClass}">${CUNEIFORM_DATA[syllable] || '?'}</span>
+                            <span class="text-xs md:text-sm font-bold mt-2 px-2 py-0.5 bg-white/20 rounded text-stone-900 uppercase tracking-widest backdrop-blur-sm">${syllable}</span>
+                        `;
+                        tabletContentDiv.appendChild(charDiv);
+                    }
+                });
+            }
+            updateControls();
+        }
+
+        // Actions
+        function handleSyllableClick(syllable) {
+            if (isBaked) return;
+            tabletContent.push(syllable);
+            renderTablet();
+        }
+
+        btnBackspace.onclick = () => {
+            if (isBaked || tabletContent.length === 0) return;
+            tabletContent.pop();
+            renderTablet();
+        };
+
+        btnSpace.onclick = () => {
+            if (isBaked) return;
+            tabletContent.push('SPACE');
+            renderTablet();
+        };
+
+        btnClear.onclick = () => {
+            isBaked = false;
+            tabletContent = [];
+            updateBakeStyles();
+            renderTablet();
+        };
+
+        btnHint.onclick = () => {
+            hintPanel.classList.toggle('hidden');
+        };
+
+        btnBake.onclick = () => {
+            if (tabletContent.length === 0) return;
+            isBaked = !isBaked;
+            updateBakeStyles();
+            renderTablet(); // Re-render to update text shadow colors
+        };
+
+        // Save Image Action
+        btnSave.onclick = async () => {
+            if (tabletContent.length === 0) return; // Don't save empty
+            
+            // UI feedback
+            const originalText = saveText.innerText;
+            saveText.innerText = 'Capturing...';
+            btnSave.disabled = true;
+            btnSave.classList.add('opacity-75', 'cursor-not-allowed');
+
+            try {
+                // html2canvas config
+                const canvas = await html2canvas(tabletContainer, {
+                    backgroundColor: isBaked ? '#e09f5b' : '#b6895b',
+                    scale: 2, // Higher resolution for better sharing quality
+                    useCORS: true
+                });
+
+                // Create download link
+                const link = document.createElement('a');
+                link.download = `my-cuneiform-tablet-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                // Success feedback
+                saveText.innerText = 'Saved!';
+                setTimeout(() => {
+                    saveText.innerText = originalText;
+                    btnSave.disabled = false;
+                    btnSave.classList.remove('opacity-75', 'cursor-not-allowed');
+                }, 2000);
+
+            } catch (err) {
+                console.error("Error capturing tablet:", err);
+                saveText.innerText = 'Error!';
+                setTimeout(() => {
+                    saveText.innerText = originalText;
+                    btnSave.disabled = false;
+                    btnSave.classList.remove('opacity-75', 'cursor-not-allowed');
+                }, 2000);
+            }
+        };
+
+        // Update UI States
+        function updateControls() {
+            btnBackspace.disabled = isBaked || tabletContent.length === 0;
+            btnSpace.disabled = isBaked;
+            btnBake.disabled = tabletContent.length === 0;
+            
+            // Keep the save button enabled if there's content, regardless of bake state
+            btnSave.disabled = tabletContent.length === 0;
+            if (tabletContent.length === 0) {
+                btnSave.classList.add('opacity-50');
+            } else {
+                btnSave.classList.remove('opacity-50');
+            }
+        }
+
+        function updateBakeStyles() {
+            if (isBaked) {
+                tabletContainer.classList.remove('tablet-wet');
+                tabletContainer.classList.add('tablet-baked');
+                
+                keyboardArea.classList.add('opacity-50', 'pointer-events-none', 'grayscale');
+                
+                btnBake.classList.remove('bg-orange-700', 'hover:bg-orange-800');
+                btnBake.classList.add('bg-orange-500', 'hover:bg-orange-600');
+                iconFlame.classList.add('hidden');
+                iconCheck.classList.remove('hidden');
+                bakeText.innerText = 'Tablet Baked!';
+            } else {
+                tabletContainer.classList.remove('tablet-baked');
+                tabletContainer.classList.add('tablet-wet');
+                
+                keyboardArea.classList.remove('opacity-50', 'pointer-events-none', 'grayscale');
+                
+                btnBake.classList.remove('bg-orange-500', 'hover:bg-orange-600');
+                btnBake.classList.add('bg-orange-700', 'hover:bg-orange-800');
+                iconFlame.classList.remove('hidden');
+                iconCheck.classList.add('hidden');
+                bakeText.innerText = 'Bake in Kiln';
+            }
+        }
+
+        // Run setup
+        initGrid();
+        renderTablet();
+
+    </script>
+</body>
+</html>
